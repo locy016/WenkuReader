@@ -227,7 +227,6 @@ import com.aryan.reader.AiHubBottomSheet
 import com.aryan.reader.BuildConfig
 import com.aryan.reader.COMIC_ARCHIVE_FILE_TYPES
 import com.aryan.reader.FileType
-import com.aryan.reader.FloatingToolbarShape
 import com.aryan.reader.HighlightColorPickerDialog
 import com.aryan.reader.MainViewModel
 import com.aryan.reader.ReaderScreenState
@@ -8495,16 +8494,14 @@ private fun PdfFloatingPageInfo(surfaceState: PdfViewerSurfaceState, modifier: M
     }
     val colors = MaterialTheme.colorScheme
     val labelStyle = MaterialTheme.typography.labelMedium
-    val shadowElevation = 2.dp
     Row(
         modifier = modifier.then(
             readerFloatingPageInfoModifier(
                 maxWidth = 240.dp,
-                bottomInset = readerPageInfoBottomInset(clearance = 8.dp + shadowElevation),
+                bottomInset = readerPageInfoBottomInset(clearance = 10.dp),
                 backgroundColor = colors.surfaceContainerHigh,
-                shadowElevation = shadowElevation,
             )
-        ).border(0.5.dp, colors.outlineVariant.copy(alpha = 0.6f), FloatingToolbarShape)
+        )
             .heightIn(min = 36.dp)
             .padding(horizontal = 12.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
@@ -11820,11 +11817,8 @@ private fun PdfViewerPaginationPage(
     val turnSheetModifier = if (realisticPageTurnActive) {
         Modifier
             .graphicsLayer {
-                if (turnPageOffset != 0f) {
-                    shadowElevation = 10f
-                    shape = RectangleShape
-                    clip = false
-                }
+                val fold = abs(turnPageOffset)
+                shadowElevation = if (fold > 0f && fold < 1f) 10f else 0f
             }
             .realisticPageCurl(
                 pageOffsetProvider = { turnPageOffset },

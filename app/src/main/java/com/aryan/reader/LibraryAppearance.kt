@@ -32,7 +32,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
@@ -139,10 +138,8 @@ internal fun readerFloatingPageInfoModifier(
     maxWidth: Dp,
     bottomInset: Dp,
     backgroundColor: Color,
-    shadowElevation: Dp = 4.dp,
 ): Modifier = floatingToolbarModifier(maxWidth, bottomInset)
-    .shadow(shadowElevation, FloatingToolbarShape, clip = false)
-    .background(backgroundColor.copy(alpha = 0.94f), FloatingToolbarShape)
+    .background(backgroundColor, FloatingToolbarShape)
 
 @Composable
 private fun LibraryHomeAction(

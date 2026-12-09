@@ -75,7 +75,6 @@ import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.ImageShader
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.TransformOrigin
@@ -3030,11 +3029,10 @@ internal fun Modifier.realisticBookPage(
                 )
             }
 
-            if (pageOffset != 0f) {
-                shadowElevation = 10f
-                shape = RectangleShape
-                clip = false
-            }
+            // At rest the adjacent page can still be translated behind the current sheet.
+            // Its elevation would cast a visible shadow past the bottom of that sheet.
+            val fold = abs(pageOffset)
+            shadowElevation = if (fold > 0f && fold < 1f) 10f else 0f
         }
         .drawWithContent {
             val drawStart = System.nanoTime()
