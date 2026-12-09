@@ -136,9 +136,11 @@ fun SharedAndroidFolderSyncScreen(
     // apply window insets itself: the host already converts them into content padding.
     // A nested Scaffold would consume the system bars twice and lift this FAB above
     // the one used by the other tabs.
-    Box(modifier = modifier.fillMaxSize()) {
+    val pageLayout = LocalSharedPageLayout.current
+    val pageWidth = if (pageLayout == null) modifier else modifier.sharedPageWidth(pageLayout.contentMaxWidth)
+    Box(modifier = pageWidth.fillMaxSize()) {
         Column(
-            Modifier.fillMaxSize().padding(16.dp),
+            Modifier.fillMaxSize().padding(horizontal = pageLayout?.horizontalMargin ?: 16.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             if (folders.isNotEmpty()) {

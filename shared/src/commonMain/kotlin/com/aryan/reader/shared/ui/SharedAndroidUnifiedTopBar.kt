@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -92,6 +93,7 @@ fun SharedAndroidUnifiedTopBar(
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     val libraryStyle = LocalSharedLibrarySurfaceStyle.current
+    val pageLayout = LocalSharedPageLayout.current
     val focusRequester = remember { FocusRequester() }
     var searchFocused by remember { mutableStateOf(false) }
     LaunchedEffect(requestSearchFocus, searchQuery != null) {
@@ -112,20 +114,22 @@ fun SharedAndroidUnifiedTopBar(
     // identity on every other device, where the status-bar inset already provides it.
     val duoDisplay = LocalSharedDeviceLayout.current.isDuoDevice
     val hasLeadingControl = showingShelf || onMenu != null
-    val startPadding = if (libraryHeading != null || (duoDisplay && !hasLeadingControl)) 16.dp else 8.dp
-    val endPadding = if (libraryHeading != null || duoDisplay) 16.dp else 8.dp
+    val startPadding = pageLayout?.horizontalMargin ?: if (libraryHeading != null || (duoDisplay && !hasLeadingControl)) 16.dp else 8.dp
+    val endPadding = pageLayout?.horizontalMargin ?: if (libraryHeading != null || duoDisplay) 16.dp else 8.dp
     val topPadding = if (duoDisplay) density.topBarTopPadding else 0.dp
-    Surface(shadowElevation = 1.dp, modifier = modifier.fillMaxWidth()) {
+    val contentWidth = if (pageLayout == null) Modifier.fillMaxWidth() else Modifier.sharedPageWidth(pageLayout.contentMaxWidth)
+    Surface(shadowElevation = if (pageLayout == null) 1.dp else 0.dp, modifier = modifier.fillMaxWidth()) {
         Column(
-            Modifier
-                .fillMaxWidth()
+            contentWidth
                 .statusBarsPadding()
                 .padding(start = startPadding, end = endPadding)
                 .padding(top = topPadding)
         ) {
             if (showLibraryHeading && libraryHeading != null) {
                 Row(
-                    Modifier.fillMaxWidth().padding(start = 4.dp, top = 6.dp),
+                    Modifier.fillMaxWidth().then(
+                        if (pageLayout == null) Modifier.padding(start = 4.dp, top = 6.dp) else Modifier.heightIn(min = 56.dp),
+                    ),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(

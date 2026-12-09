@@ -62,7 +62,7 @@ internal fun LibraryContentSearchResultRow(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .then(outline?.let { Modifier.border(it, LibrarySurfaceShape) } ?: Modifier)
+            .then(outline?.let { Modifier.border(it, LibraryPanelShape) } ?: Modifier)
             .combinedClickable(
                 onClick = {
                     coverTap?.record(item)
@@ -70,7 +70,7 @@ internal fun LibraryContentSearchResultRow(
                 },
                 onLongClick = onLongClick,
             ),
-        shape = LibrarySurfaceShape,
+        shape = LibraryPanelShape,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
         ),

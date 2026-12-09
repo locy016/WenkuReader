@@ -1,5 +1,6 @@
 package com.aryan.reader.epubreader
 
+import com.aryan.reader.floatingToolbarModifier
 import com.aryan.reader.ui.theme.readerToolbarContainerColor
 
 import com.aryan.reader.shared.readerTtsChunkLabel
@@ -596,7 +597,8 @@ fun EpubReaderBottomBar(
                 localTtsState = epubChromeReadAloudState(isTtsSessionActive),
                 onLocalTtsToggle = onToggleTts,
                 onLocalTtsStop = onToggleTts,
-                bottomInset = bottomInset,
+                modifier = floatingToolbarModifier(maxWidth = 560.dp, bottomInset = bottomInset),
+                floating = true,
                 isSliderActive = isSliderActive,
             )
         }

@@ -37,11 +37,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -181,6 +187,17 @@ private suspend fun NavHostController.syncRouteTo(destination: SharedMobileAppDe
 private fun incomingPromptKey(prompt: CloudFolderIncomingFolderPrompt): String =
     "${prompt.rootId}:${prompt.root.manifestRevision}"
 
+@Composable
+private fun WenkuUtilityPage(content: @Composable () -> Unit) {
+    val layout = com.aryan.reader.shared.ui.LocalSharedPageLayout.current
+    Box(
+        Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        Box(Modifier.widthIn(max = layout?.settingsMaxWidth ?: 720.dp).fillMaxSize()) { content() }
+    }
+}
+
 @androidx.annotation.OptIn(UnstableApi::class)
 @OptIn(ExperimentalMaterial3Api::class)
 @RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
@@ -319,7 +336,15 @@ fun AppNavigation(
             }
         }
 
-        CompositionLocalProvider(LocalLibraryBookOpening provides bookOpening) {
+        val pageMargin = when (windowSizeClass.widthSizeClass) {
+            WindowWidthSizeClass.Compact -> 16.dp
+            WindowWidthSizeClass.Medium -> 24.dp
+            else -> 32.dp
+        }
+        CompositionLocalProvider(
+            LocalLibraryBookOpening provides bookOpening,
+            com.aryan.reader.shared.ui.LocalSharedPageLayout provides com.aryan.reader.shared.ui.SharedPageLayout(pageMargin),
+        ) {
         NavHost(navController = navController, startDestination = SharedMobileAppDestination.MAIN.route) {
         composable(
             route = SharedMobileAppDestination.MAIN.route,
@@ -605,35 +630,33 @@ fun AppNavigation(
             }
         }
         composable(route = SharedMobileAppDestination.PRO.route) {
-            ProScreen(
-                viewModel = viewModel,
-                onNavigateBack = { navController.popBackStackIfReady() }
-            )
+            WenkuUtilityPage {
+                ProScreen(viewModel = viewModel, onNavigateBack = { navController.popBackStackIfReady() })
+            }
         }
 
         composable(route = SharedMobileAppDestination.FEEDBACK.route) {
-            FeedbackScreen(
-                onNavigateBack = { navController.popBackStackIfReady() }
-            )
+            WenkuUtilityPage {
+                FeedbackScreen(onNavigateBack = { navController.popBackStackIfReady() })
+            }
         }
 
         composable(route = SharedMobileAppDestination.SUPPORT_PROJECT.route) {
-            SupportProjectScreen(
-                onNavigateBack = { navController.popBackStackIfReady() }
-            )
+            WenkuUtilityPage {
+                SupportProjectScreen(onNavigateBack = { navController.popBackStackIfReady() })
+            }
         }
 
         composable(route = SharedMobileAppDestination.FONTS.route) {
-            FontsScreen(
-                viewModel = viewModel,
-                onBackClick = { navController.popBackStackIfReady() }
-            )
+            WenkuUtilityPage {
+                FontsScreen(viewModel = viewModel, onBackClick = { navController.popBackStackIfReady() })
+            }
         }
 
         composable(route = SharedMobileAppDestination.AI_SETTINGS.route) {
-            AiSettingsScreen(
-                onBackClick = { navController.popBackStackIfReady() }
-            )
+            WenkuUtilityPage {
+                AiSettingsScreen(onBackClick = { navController.popBackStackIfReady() })
+            }
         }
 
         composable(route = SharedMobileAppDestination.SETTINGS.route) {
@@ -645,10 +668,12 @@ fun AppNavigation(
         }
         composable(route = SharedMobileAppDestination.FOLDER_SYNC_SETTINGS.route) {
             if (uiState.canUseCloudFolderSync()) {
-                CloudFolderSyncSettingsScreen(
-                    viewModel = viewModel,
-                    onBackClick = { navController.popBackStackIfReady() },
-                )
+                WenkuUtilityPage {
+                    CloudFolderSyncSettingsScreen(
+                        viewModel = viewModel,
+                        onBackClick = { navController.popBackStackIfReady() },
+                    )
+                }
             } else {
                 // A stale/deep-linked route must not expose cloud-folder
                 // mutations after sign-out or entitlement loss.

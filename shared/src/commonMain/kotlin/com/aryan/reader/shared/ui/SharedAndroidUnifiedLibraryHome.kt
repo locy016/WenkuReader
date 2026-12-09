@@ -116,6 +116,9 @@ fun <T> SharedAndroidUnifiedLibraryHome(
     statusControls: (@Composable () -> Unit)? = null,
 ) {
     val libraryStyle = LocalSharedLibrarySurfaceStyle.current
+    val pageLayout = LocalSharedPageLayout.current
+    val pageWidth = if (pageLayout == null) modifier else modifier.sharedPageWidth(pageLayout.contentMaxWidth)
+    val contentBottomPadding = if (pageLayout == null) 96.dp else 16.dp
     val resolvedGridCells = fixedBookColumns?.let { GridCells.Fixed(it) } ?: gridCells ?: widthClass.bookGridCells()
     val libraryListState = rememberLazyListState()
     val libraryGridState = rememberLazyGridState()
@@ -142,7 +145,7 @@ fun <T> SharedAndroidUnifiedLibraryHome(
             )
         }
     }
-    Column(modifier.fillMaxSize().padding(horizontal = 20.dp)) {
+    Column(pageWidth.fillMaxSize().padding(horizontal = pageLayout?.horizontalMargin ?: 20.dp)) {
         openTabsContent()
         continueReading?.let { continueCard(it, Modifier.padding(top = density.continueCardTopGap)) }
         if (showControls && statusControls != null) {
@@ -199,7 +202,7 @@ fun <T> SharedAndroidUnifiedLibraryHome(
                 LazyColumn(
                     state = searchListState,
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(12.dp, density.gridContentTopPadding, 12.dp, 96.dp),
+                    contentPadding = PaddingValues(12.dp, density.gridContentTopPadding, 12.dp, contentBottomPadding),
                     verticalArrangement = Arrangement.spacedBy(bookListSpacing),
                 ) {
                     // Iterate the merged book list, not the content results:
@@ -232,7 +235,7 @@ fun <T> SharedAndroidUnifiedLibraryHome(
                     LazyColumn(
                         state = if (showControls) libraryListState else searchListState,
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(if (combineFilterAndSort) 0.dp else 12.dp, density.gridContentTopPadding, if (combineFilterAndSort) 0.dp else 12.dp, 96.dp),
+                        contentPadding = PaddingValues(if (combineFilterAndSort) 0.dp else 12.dp, density.gridContentTopPadding, if (combineFilterAndSort) 0.dp else 12.dp, contentBottomPadding),
                         verticalArrangement = Arrangement.spacedBy(bookListSpacing),
                     ) {
                         if (bookGroups.isEmpty()) {
@@ -249,7 +252,7 @@ fun <T> SharedAndroidUnifiedLibraryHome(
                         columns = resolvedGridCells,
                         state = if (showControls) libraryGridState else searchGridState,
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(if (combineFilterAndSort) 0.dp else 12.dp, density.gridContentTopPadding, if (combineFilterAndSort) 0.dp else 12.dp, 96.dp),
+                        contentPadding = PaddingValues(if (combineFilterAndSort) 0.dp else 12.dp, density.gridContentTopPadding, if (combineFilterAndSort) 0.dp else 12.dp, contentBottomPadding),
                         horizontalArrangement = Arrangement.spacedBy(bookGridSpacing.width),
                         verticalArrangement = Arrangement.spacedBy(bookGridSpacing.height),
                     ) {

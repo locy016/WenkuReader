@@ -12,12 +12,15 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material3.ListItem
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import android.content.Context
@@ -417,17 +420,22 @@ fun SettingsScreen(
         },
         contentWindowInsets = WindowInsets.navigationBars
     ) { padding ->
+        val pageLayout = com.aryan.reader.shared.ui.LocalSharedPageLayout.current
+        val shortcutMargin = ((pageLayout?.horizontalMargin ?: 16.dp) - 16.dp).coerceAtLeast(0.dp)
         CompositionLocalProvider(
             LocalSharedStringResolver provides androidSharedStringResolver(context) { literal ->
                 androidSettingsLiteralResource(context, literal)?.let(context::getString)
             }
         ) {
-            Column(Modifier.fillMaxSize().padding(padding)) {
+            Column(
+                Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)
+                    .wrapContentWidth().widthIn(max = pageLayout?.settingsMaxWidth ?: 720.dp).fillMaxSize(),
+            ) {
                 if (settingsDestination == SharedSettingsDestination.LIBRARY_SYNC_STORAGE && query.isBlank()) {
                     ListItem(
                         headlineContent = { Text(stringResource(R.string.wenku_local_folders)) },
                         leadingContent = { Icon(Icons.Default.Folder, contentDescription = null) },
-                        modifier = Modifier.clickable {
+                        modifier = Modifier.padding(horizontal = shortcutMargin).clickable {
                             viewModel.navigateToFolderSync()
                             onBackClick()
                         },
@@ -436,7 +444,7 @@ fun SettingsScreen(
                         ListItem(
                             headlineContent = { Text(stringResource(R.string.wenku_removed_books)) },
                             leadingContent = { Icon(Icons.Default.Folder, contentDescription = null) },
-                            modifier = Modifier.clickable { showRemovedBooks = true },
+                            modifier = Modifier.padding(horizontal = shortcutMargin).clickable { showRemovedBooks = true },
                         )
                     }
                 }
@@ -444,7 +452,7 @@ fun SettingsScreen(
                     ListItem(
                         headlineContent = { Text(stringResource(R.string.listen_title)) },
                         leadingContent = { Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null) },
-                        modifier = Modifier.clickable {
+                        modifier = Modifier.padding(horizontal = shortcutMargin).clickable {
                             viewModel.setUnifiedLibrarySection(UnifiedLibrarySection.AUDIOBOOKS.persistedValue)
                             onBackClick()
                         },

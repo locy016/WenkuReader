@@ -91,6 +91,7 @@ fun SharedSettingsHub(
     showCategoryCounts: Boolean = true,
 ) {
     val page = remember(model, destination) { model.page(destination) }
+    val pageLayout = LocalSharedPageLayout.current
     val resolver = LocalSharedStringResolver.current
     val searchResults = remember(model, query, resolver) { model.searchResults(query, resolver::literal) }
 
@@ -117,13 +118,17 @@ fun SharedSettingsHub(
             .fillMaxSize()
             .padding(contentPadding)
     ) {
-        val contentWidth = if (maxWidth >= 960.dp) Modifier.width(860.dp) else Modifier.fillMaxWidth()
+        val contentWidth = when {
+            pageLayout != null -> Modifier.sharedPageWidth(pageLayout.settingsMaxWidth)
+            maxWidth >= 960.dp -> Modifier.width(860.dp)
+            else -> Modifier.fillMaxWidth()
+        }
         Column(
             modifier = contentWidth
                 .fillMaxHeight()
                 .align(Alignment.TopCenter)
-                .padding(horizontal = 20.dp, vertical = 18.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+                .padding(horizontal = pageLayout?.horizontalMargin ?: 20.dp, vertical = if (pageLayout == null) 18.dp else 16.dp),
+            verticalArrangement = Arrangement.spacedBy(if (pageLayout == null) 14.dp else 12.dp)
         ) {
             if (showTopBar) {
                 SharedSettingsHeader(

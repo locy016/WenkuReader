@@ -2,12 +2,18 @@ package com.aryan.reader
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
@@ -21,27 +27,33 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.aryan.reader.shared.ui.LocalSharedPageLayout
 import com.aryan.reader.shared.ui.SharedLibrarySurfaceStyle
 
 internal val LibrarySurfaceShape = RoundedCornerShape(4.dp)
+internal val LibraryPanelShape = RoundedCornerShape(12.dp)
+internal val FloatingToolbarShape = RoundedCornerShape(percent = 50)
 
 @Composable
 internal fun librarySurfaceStyle(): SharedLibrarySurfaceStyle {
     val colors = MaterialTheme.colorScheme
     return remember(colors) {
         SharedLibrarySurfaceStyle(
-            shape = LibrarySurfaceShape,
+            shape = LibraryPanelShape,
             outline = BorderStroke(
                 1.dp,
                 Brush.linearGradient(
-                    listOf(colors.outline.copy(alpha = 0.70f), colors.outlineVariant.copy(alpha = 0.56f)),
+                    listOf(colors.outlineVariant.copy(alpha = 0.85f), colors.outlineVariant.copy(alpha = 0.48f)),
                 ),
             ),
             activeOutline = BorderStroke(
@@ -57,31 +69,54 @@ internal fun librarySurfaceStyle(): SharedLibrarySurfaceStyle {
 
 @Composable
 internal fun LibraryHomeActions(onImport: () -> Unit, onContinueReading: (() -> Unit)?) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.Bottom,
+    Surface(
+        modifier = floatingToolbarModifier(
+            maxWidth = if (onContinueReading == null) 212.dp else 344.dp,
+            bottomInset = 12.dp,
+            modifier = Modifier.padding(top = 8.dp),
+        ).testTag("WenkuFloatingLibraryToolbar"),
+        shape = FloatingToolbarShape,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
+        shadowElevation = 6.dp,
     ) {
-        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+        Row(
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             LibraryHomeAction(
                 icon = Icons.Outlined.FileOpen,
                 label = stringResource(R.string.unified_library_import),
                 onClick = onImport,
-                modifier = Modifier.testTag("UnifiedLibraryImport"),
+                modifier = Modifier.weight(1f).testTag("UnifiedLibraryImport"),
             )
-        }
-        if (onContinueReading != null) {
-            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+            if (onContinueReading != null) {
                 LibraryHomeAction(
                     icon = Icons.AutoMirrored.Filled.MenuBook,
                     label = stringResource(R.string.unified_library_continue_reading),
                     onClick = onContinueReading,
                     emphasized = true,
-                    modifier = Modifier.testTag("UnifiedLibraryContinueReading"),
+                    modifier = Modifier.weight(1f).testTag("UnifiedLibraryContinueReading"),
                 )
             }
         }
     }
+}
+
+@Composable
+internal fun floatingToolbarModifier(
+    maxWidth: Dp,
+    bottomInset: Dp,
+    modifier: Modifier = Modifier,
+): Modifier {
+    val margin = LocalSharedPageLayout.current?.horizontalMargin ?: 16.dp
+    return modifier.fillMaxWidth()
+        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+        .padding(start = margin, end = margin, bottom = bottomInset)
+        .wrapContentWidth()
+        .widthIn(max = maxWidth)
+        .fillMaxWidth()
 }
 
 @Composable
@@ -96,15 +131,13 @@ private fun LibraryHomeAction(
     Surface(
         onClick = onClick,
         modifier = modifier.heightIn(min = 48.dp).semantics { role = Role.Button },
-        shape = LibrarySurfaceShape,
-        border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.60f)),
-        color = if (emphasized) colors.primaryContainer else colors.surfaceContainerHigh,
-        contentColor = if (emphasized) colors.onPrimaryContainer else colors.onSurface,
-        shadowElevation = 2.dp,
+        shape = FloatingToolbarShape,
+        color = if (emphasized) colors.primary.copy(alpha = 0.18f).compositeOver(colors.surfaceContainerHigh) else Color.Transparent,
+        contentColor = colors.onSurface,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))

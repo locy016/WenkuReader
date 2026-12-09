@@ -410,9 +410,12 @@ fun SharedMobileAudiobooksSection(
         if (continueEntry == null) visibleEntries else visibleEntries.filterNot { it.id == continueEntry.id }
     }
 
-    Column(modifier = modifier.fillMaxSize().testTag("AudiobooksLibrary")) {
+    val pageLayout = LocalSharedPageLayout.current
+    val pageMargin = pageLayout?.horizontalMargin ?: 20.dp
+    val pageWidth = if (pageLayout == null) modifier else modifier.sharedPageWidth(pageLayout.contentMaxWidth)
+    Column(modifier = pageWidth.fillMaxSize().testTag("AudiobooksLibrary")) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(start = 20.dp, top = 16.dp, end = 20.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = pageMargin, top = 16.dp, end = pageMargin),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (showSourceSwitcher) {
@@ -437,7 +440,7 @@ fun SharedMobileAudiobooksSection(
                     }
                 },
                 singleLine = true,
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(pageMargin),
             )
 
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -453,7 +456,7 @@ fun SharedMobileAudiobooksSection(
 
         LazyRow(
             modifier = Modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 8.dp),
+            contentPadding = PaddingValues(start = pageMargin, top = 8.dp, end = pageMargin, bottom = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             items(SharedAudiobookStatus.entries, key = { it.name }) { option ->
@@ -479,7 +482,7 @@ fun SharedMobileAudiobooksSection(
                                 cover = ttsCover,
                                 isActive = ttsPlayback.connected && item.book.id == ttsPlayback.bookId,
                                 onOpen = { onOpenTtsPlayer(item, false) },
-                                modifier = Modifier.padding(horizontal = 20.dp),
+                                modifier = Modifier.padding(horizontal = pageMargin),
                             )
                         }
                     } else {
@@ -488,7 +491,7 @@ fun SharedMobileAudiobooksSection(
                                 audiobook = book,
                                 isActive = book.bookId == playback.bookId,
                                 onOpen = { onOpenPlayer(book) },
-                                modifier = Modifier.padding(horizontal = 20.dp),
+                                modifier = Modifier.padding(horizontal = pageMargin),
                             )
                         }
                     }
@@ -517,7 +520,7 @@ fun SharedMobileAudiobooksSection(
                                 // opens: resuming happens from the player, so a
                                 // tap there can never restart the session.
                                 onPlay = { if (rowActive) onOpenTtsPlayer(item, false) else onPlayTtsPlayer(item) },
-                                modifier = Modifier.padding(horizontal = 20.dp),
+                                modifier = Modifier.padding(horizontal = pageMargin),
                             )
                         }
                     } else {
@@ -529,7 +532,7 @@ fun SharedMobileAudiobooksSection(
                                 isPlaying = rowActive && playback.isPlaying,
                                 onOpen = { onOpenPlayer(book) },
                                 onPlay = { if (rowActive) onOpenPlayer(book) else onPlayAudiobook(book) },
-                                modifier = Modifier.padding(horizontal = 20.dp),
+                                modifier = Modifier.padding(horizontal = pageMargin),
                             )
                         }
                     }

@@ -66,6 +66,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsIgnoringVisibility
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -112,6 +114,7 @@ import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.BlendMode
@@ -144,6 +147,8 @@ import com.aryan.reader.BuildConfig
 import com.aryan.reader.copyPlainTextToClipboard
 import com.aryan.reader.BookWordReplacementsSheet
 import com.aryan.reader.BuiltInThemes
+import com.aryan.reader.FloatingToolbarShape
+import com.aryan.reader.floatingToolbarModifier
 import com.aryan.reader.MainViewModel
 import com.aryan.reader.R
 import com.aryan.reader.ReaderBrightnessEffect
@@ -422,7 +427,7 @@ fun EpubReaderScreen(
 @SuppressLint("UnusedBoxWithConstraintsScope", "ObsoleteSdkInt", "LocalContextGetResourceValueCall")
 @androidx.annotation.OptIn(UnstableApi::class)
 @RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun EpubReaderHost(
     epubBook: EpubBook,
@@ -2944,7 +2949,11 @@ fun EpubReaderHost(
 
     val pageInfoBarContentHeight = sharedMobileEpubPageInfoBarContentHeight()
     val pageInfoCornerClearance = sharedMobileEpubPageInfoCornerClearance()
-    val pageInfoBarHeight = pageInfoBarContentHeight + pageInfoCornerBottomPadding
+    val bottomPageInfo = prefs.pageInfoPosition == PageInfoPosition.BOTTOM
+    val pageInfoBottomInset = WindowInsets.navigationBarsIgnoringVisibility.asPaddingValues()
+        .calculateBottomPadding().coerceAtLeast(12.dp)
+    val pageInfoBarHeight = pageInfoBarContentHeight +
+        if (bottomPageInfo) pageInfoBottomInset else pageInfoCornerBottomPadding
 
     val isPageInfoVisible = shouldShowEpubPageInfoBar(
         pageInfoMode = prefs.pageInfoMode,
@@ -5326,10 +5335,20 @@ fun EpubReaderHost(
                 val showPageInfo = isPageInfoVisible &&
                     !(prefs.pageInfoPosition == PageInfoPosition.BOTTOM && showBars)
                 val readerClockTime = rememberSharedReaderClockTime()
-                val pageInfoSurface = if (prefs.pageInfoPosition == PageInfoPosition.BOTTOM) {
-                    Modifier.background(infoBarBgColor.copy(alpha = 0.55f))
+                val pageInfoFrame = if (bottomPageInfo) {
+                    floatingToolbarModifier(maxWidth = 560.dp, bottomInset = pageInfoBottomInset)
+                        .height(pageInfoBarContentHeight)
+                        .shadow(4.dp, FloatingToolbarShape, clip = false)
+                        .background(infoBarBgColor.copy(alpha = 0.94f), FloatingToolbarShape)
+                        .padding(horizontal = SharedReaderPageInfoBarSidePadding)
                 } else {
-                    Modifier.background(infoBarBgColor).then(activeTextureModifier)
+                    Modifier.fillMaxWidth().height(pageInfoBarHeight)
+                        .background(infoBarBgColor).then(activeTextureModifier)
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                        .padding(
+                            start = SharedReaderPageInfoBarSidePadding + pageInfoCornerClearance.start,
+                            end = SharedReaderPageInfoBarSidePadding + pageInfoCornerClearance.end,
+                        )
                 }
 
                 // Page Info Bar (Vertical)
@@ -5350,32 +5369,7 @@ fun EpubReaderHost(
                         .padding(top = pageInfoChromeTopPadding)
                 ) {
                     Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(pageInfoBarHeight)
-                            .then(pageInfoSurface)
-                            // The clock and the percentage are pinned to the very
-                            // edges, so they are the only parts of the reader that can
-                            // sit under a cutout or a gesture-nav pill, and the only
-                            // ones the corner curve can slice. The toolbar beside this
-                            // bar already takes navigationBars horizontally
-                            // (EpubReaderControls); safeDrawing adds the cutout on top
-                            // of that and is what iOS's bar uses too.
-                            .windowInsetsPadding(
-                                WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
-                            )
-                            // Plus the measured corner radius: safeDrawing covers
-                            // bars/cutouts/waterfall, never the rounded corners, which
-                            // on a bezel-less phone in portrait has no inset at all.
-                            // Per side: the corner radii and the system insets
-                            // both differ per edge, so a single symmetric value
-                            // would sit the labels off-centre.
-                            .padding(
-                                start = SharedReaderPageInfoBarSidePadding +
-                                    pageInfoCornerClearance.start,
-                                end = SharedReaderPageInfoBarSidePadding +
-                                    pageInfoCornerClearance.end
-                            ),
+                        modifier = pageInfoFrame,
                         contentAlignment = Alignment.Center
                     ) {
                         val chapterIndex = nativeVerticalLocation?.chapterIndex.takeIf { isNativeVerticalMode }
@@ -5427,24 +5421,7 @@ fun EpubReaderHost(
                         .padding(top = pageInfoChromeTopPadding)
                 ) {
                     Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(pageInfoBarHeight)
-                            .then(pageInfoSurface)
-                            // Same edge handling as the vertical bar above; see the
-                            // comment there.
-                            .windowInsetsPadding(
-                                WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
-                            )
-                            // Per side: the corner radii and the system insets
-                            // both differ per edge, so a single symmetric value
-                            // would sit the labels off-centre.
-                            .padding(
-                                start = SharedReaderPageInfoBarSidePadding +
-                                    pageInfoCornerClearance.start,
-                                end = SharedReaderPageInfoBarSidePadding +
-                                    pageInfoCornerClearance.end
-                            ),
+                        modifier = pageInfoFrame,
                         contentAlignment = Alignment.Center
                     ) {
                         val bookPaginator = paginator as? BookPaginator
@@ -6156,9 +6133,7 @@ fun EpubReaderHost(
                             }
                         }
                     },
-                    // Paint the navigation-bar strip inside the toolbar surface so
-                    // the bar's colour reaches the screen edge; the nav-bar scrims
-                    // below remain for the chrome-hidden state.
+                    // Lift the floating toolbar clear of the system navigation strip.
                     bottomInset = chromeBottomPadding,
                     modifier = Modifier.align(Alignment.BottomCenter),
                     readerMotionPolicy = motionPolicy

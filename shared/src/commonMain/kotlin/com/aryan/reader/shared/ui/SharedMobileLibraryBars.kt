@@ -53,17 +53,18 @@ fun SharedMobileTopAppBar(
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
 ) {
+    val pageLayout = LocalSharedPageLayout.current
+    val contentWidth = if (pageLayout == null) Modifier.fillMaxWidth() else Modifier.sharedPageWidth(pageLayout.settingsMaxWidth)
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        shadowElevation = 2.dp,
+        color = if (pageLayout == null) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface,
+        shadowElevation = if (pageLayout == null) 2.dp else 0.dp,
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
+            modifier = contentWidth
                 .statusBarsPadding()
                 .height(56.dp)
-                .padding(horizontal = 4.dp),
+                .padding(horizontal = pageLayout?.horizontalMargin ?: 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             navigationIcon()

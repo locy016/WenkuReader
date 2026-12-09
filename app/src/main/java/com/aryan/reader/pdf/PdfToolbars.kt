@@ -49,6 +49,8 @@ import com.aryan.reader.TooltipIconButton
 import com.aryan.reader.areReaderAiFeaturesEnabled
 import com.aryan.reader.cardTitle
 import com.aryan.reader.epubreader.SystemUiMode
+import com.aryan.reader.floatingToolbarModifier
+import com.aryan.reader.FloatingToolbarShape
 import com.aryan.reader.ui.theme.readerToolbarContainerColor
 import kotlin.collections.isNotEmpty
 
@@ -897,11 +899,15 @@ fun PdfBottomBar(
         val isNavBarVisible = systemUiMode != SystemUiMode.HIDDEN
         val bottomBarPadding = if (isNavBarVisible) navBarHeightDp else 0.dp
 
-        com.aryan.reader.shared.ui.SharedReaderToolbarSurface(containerColor = readerToolbarContainerColor()) {
+        com.aryan.reader.shared.ui.SharedReaderToolbarSurface(
+            modifier = floatingToolbarModifier(maxWidth = 560.dp, bottomInset = bottomBarPadding),
+            containerColor = readerToolbarContainerColor(),
+            shape = FloatingToolbarShape,
+            shadowElevation = 4.dp,
+        ) {
             val bottomBarScrollState = rememberScrollState()
-
             com.aryan.reader.shared.ui.SharedPdfBottomToolbarRow(
-                bottomPadding = bottomBarPadding,
+                bottomPadding = 0.dp,
                 scrollState = bottomBarScrollState,
             ) {
                 com.aryan.reader.shared.ui.sharedPdfToolbarTools(
@@ -1028,7 +1034,6 @@ fun PdfBottomBar(
                             else -> Unit
                         }
                     }
-
                 if (BuildConfig.FLAVOR != "oss" && showBubbleZoom) {
                     TooltipIconButton(
                         text = if (isBubbleZoomModeActive) stringResource(R.string.action_exit_smart_zoom) else stringResource(R.string.action_smart_comic_zoom),
@@ -1042,7 +1047,6 @@ fun PdfBottomBar(
                         )
                     }
                 }
-
                 ttsErrorMessage?.let {
                     Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f).padding(start = 8.dp), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }

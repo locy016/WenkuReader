@@ -905,6 +905,7 @@ fun SharedMobileEpubBottomBar(
     modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.surface,
     toolLabels: Map<ReaderTool, String> = emptyMap(),
+    floating: Boolean = false,
 ) {
     // Android benchmark (`EpubReaderControls`): the same tooltip/accessibility pairs as the top bar.
     // `Modifier.semantics { }` is not a composable scope, so the labels are resolved up front.
@@ -983,6 +984,8 @@ fun SharedMobileEpubBottomBar(
         height = SharedReaderEpubBottomBarHeight + bottomInset,
         modifier = modifier.testTag(SharedMobileEpubAxTags.BOTTOM_BAR),
         containerColor = containerColor,
+        shape = if (floating) CircleShape else androidx.compose.ui.graphics.RectangleShape,
+        shadowElevation = if (floating) 4.dp else 0.dp,
     ) {
         Column(Modifier.fillMaxWidth()) {
             SharedEpubBottomToolbarRow {

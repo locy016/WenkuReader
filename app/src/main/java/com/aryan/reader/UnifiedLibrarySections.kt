@@ -227,9 +227,9 @@ private fun LibraryReadingStatusButtons(
         modifier = Modifier
             .widthIn(max = 224.dp)
             .fillMaxWidth()
-            .clip(LibrarySurfaceShape)
+            .clip(LibraryPanelShape)
             .background(colors.surfaceContainerLow)
-            .border(1.dp, colors.outlineVariant.copy(alpha = 0.60f), LibrarySurfaceShape)
+            .border(1.dp, colors.outlineVariant.copy(alpha = 0.60f), LibraryPanelShape)
             .selectableGroup()
             .testTag("UnifiedLibraryReadingStatus"),
     ) {
@@ -240,7 +240,7 @@ private fun LibraryReadingStatusButtons(
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 48.dp)
-                    .clip(LibrarySurfaceShape)
+                    .clip(LibraryPanelShape)
                     .selectable(
                         selected = selected,
                         role = Role.Tab,
@@ -252,8 +252,8 @@ private fun LibraryReadingStatusButtons(
                 if (selected) {
                     Box(
                         Modifier.matchParentSize()
-                            .padding(3.dp)
-                            .background(colors.primaryContainer, LibrarySurfaceShape),
+                            .padding(4.dp)
+                            .background(colors.primary.copy(alpha = 0.15f), LibraryPanelShape),
                     )
                 }
                 Icon(
@@ -265,7 +265,7 @@ private fun LibraryReadingStatusButtons(
                     },
                     contentDescription = null,
                     modifier = Modifier.size(21.dp),
-                    tint = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
+                    tint = if (selected) colors.onSurface else colors.onSurfaceVariant,
                 )
             }
         }
@@ -305,6 +305,11 @@ internal fun UnifiedLibraryHome(
     // Content search replaces the grid: one row per matching book, its matched
     // text, and an expand affordance for the rest of that book's matches.
     val contentSearchActive = searchInsideFiles && query.isNotBlank()
+    val coverMaxWidth = when (widthSizeClass) {
+        WindowWidthSizeClass.Compact -> 136.dp
+        WindowWidthSizeClass.Medium -> 152.dp
+        else -> 176.dp
+    }
     val context = LocalContext.current
     val bookGroups = remember(books, context, query.isBlank(), groupOrder) {
         if (query.isNotBlank()) emptyList() else {
@@ -377,7 +382,7 @@ internal fun UnifiedLibraryHome(
                 RecentFileCard(
                     item = item,
                     isSelected = item.bookId in selectedBookIds,
-                    modifier = Modifier.widthIn(max = 136.dp).fillMaxWidth(),
+                    modifier = Modifier.widthIn(max = coverMaxWidth).fillMaxWidth(),
                     onClick = { onBookClick(item) },
                     onLongClick = { onBookLongClick(item) },
                     isDownloading = item.bookId in downloadingBookIds,
@@ -406,8 +411,8 @@ internal fun UnifiedLibraryHome(
         fixedBookColumns = 5,
         bookGridSpacing = when (widthSizeClass) {
             WindowWidthSizeClass.Compact -> DpSize(8.dp, 12.dp)
-            WindowWidthSizeClass.Medium -> DpSize(14.dp, 16.dp)
-            else -> DpSize(18.dp, 18.dp)
+            WindowWidthSizeClass.Medium -> DpSize(12.dp, 16.dp)
+            else -> DpSize(16.dp, 24.dp)
         },
         bookListSpacing = 8.dp,
         combineFilterAndSort = true,

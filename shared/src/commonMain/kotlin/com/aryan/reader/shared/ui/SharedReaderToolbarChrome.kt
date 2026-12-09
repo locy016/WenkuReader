@@ -30,6 +30,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.ScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Alignment
@@ -145,6 +147,8 @@ fun SharedReaderToolbarSurface(
     modifier: Modifier = Modifier,
     height: Dp? = null,
     containerColor: Color = MaterialTheme.colorScheme.surface,
+    shape: Shape = RectangleShape,
+    shadowElevation: Dp = 0.dp,
     content: @Composable () -> Unit,
 ) {
     val surfaceModifier = if (height == null) {
@@ -154,9 +158,11 @@ fun SharedReaderToolbarSurface(
     }
     Surface(
         modifier = surfaceModifier,
+        shape = shape,
         color = containerColor,
         contentColor = MaterialTheme.colorScheme.onSurface,
         tonalElevation = 4.dp,
+        shadowElevation = shadowElevation,
         content = content,
     )
 }
