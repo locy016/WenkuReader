@@ -2951,6 +2951,11 @@ fun EpubReaderHost(
     val pageInfoBottomInset = readerPageInfoBottomInset()
     val pageInfoBarHeight = pageInfoBarContentHeight +
         if (bottomPageInfo) pageInfoBottomInset else pageInfoCornerBottomPadding
+    val pageInfoClearance = if (shouldReserveEpubPageInfoBarSpace(prefs.pageInfoMode, showBars, isNativeVerticalMode)) {
+        pageInfoBarHeight
+    } else {
+        0.dp
+    }
 
     val isPageInfoVisible = shouldShowEpubPageInfoBar(
         pageInfoMode = prefs.pageInfoMode,
@@ -2961,7 +2966,7 @@ fun EpubReaderHost(
         Timber.tag("ReaderInteractionDiag").d(
             "chrome_state mode=$currentRenderMode nativeVertical=$isNativeVerticalMode showBars=$showBars " +
                 "prefs.pageInfoMode=$prefs.pageInfoMode pageInfoVisible=$isPageInfoVisible " +
-                "reservePageInfoSpace=${shouldReserveEpubPageInfoBarSpace(prefs.pageInfoMode, showBars, isNativeVerticalMode)} " +
+                "pageInfoClearance=$pageInfoClearance " +
                 "pagerInitialized=$isPagerInitialized reconfigurationRestoring=$navigation.isPaginatedReconfigurationRestoring"
         )
     }
@@ -5021,7 +5026,7 @@ fun EpubReaderHost(
                     epubFontFaceCss = epubFontFaceCss,
                     focusManager = focusManager,
                     format = format,
-                    pageInfoBarHeight = pageInfoBarHeight,
+                    pageInfoClearance = pageInfoClearance,
                     prefs = prefs,
                     readerCacheBookId = readerCacheBookId,
                     scope = scope,

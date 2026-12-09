@@ -11816,10 +11816,6 @@ private fun PdfViewerPaginationPage(
     }
     val turnSheetModifier = if (realisticPageTurnActive) {
         Modifier
-            .graphicsLayer {
-                val fold = abs(turnPageOffset)
-                shadowElevation = if (fold > 0f && fold < 1f) 10f else 0f
-            }
             .realisticPageCurl(
                 pageOffsetProvider = { turnPageOffset },
                 touchYProvider = pageTurnTouchYProvider,

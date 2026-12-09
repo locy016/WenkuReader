@@ -187,6 +187,7 @@ fun PaginatedReaderScreen(
     activeTextureId: String? = null,
     activeTextureAlpha: Float = 0.55f,
     showOpeningSpreadEarly: Boolean = false,
+    footerClearance: Dp = 0.dp,
 ) {
     LaunchedEffect(userHighlights) {
         Timber.d("PaginatedReaderScreen: Received ${userHighlights.size} highlights.")
@@ -406,19 +407,21 @@ fun PaginatedReaderScreen(
         } else {
             this.constraints.maxWidth
         }
+        // The sheet and its curl use the full viewport. Only the typeset content clears the footer.
+        val textAreaHeightPx = (constraints.maxHeight - with(density) { footerClearance.roundToPx() }).coerceAtLeast(1)
         val effectiveReaderPadding =
-            remember(this.constraints, density, requestedHorizontalPadding, requestedVerticalPadding, pageSlotMaxWidthPx) {
+            remember(this.constraints, density, requestedHorizontalPadding, requestedVerticalPadding, pageSlotMaxWidthPx, textAreaHeightPx) {
                 val requestedHorizontalPaddingPx = with(density) { requestedHorizontalPadding.roundToPx() }
                 val requestedVerticalPaddingPx = with(density) { requestedVerticalPadding.roundToPx() }
                 val minReadableWidthPx = with(density) { 96.dp.roundToPx() }
                     .coerceAtMost(pageSlotMaxWidthPx)
                 val minReadableHeightPx = with(density) { 160.dp.roundToPx() }
-                    .coerceAtMost(this.constraints.maxHeight)
+                    .coerceAtMost(textAreaHeightPx)
                 val horizontalPaddingPx = requestedHorizontalPaddingPx.coerceAtMost(
                     ((pageSlotMaxWidthPx - minReadableWidthPx) / 2).coerceAtLeast(0)
                 )
                 val verticalPaddingPx = requestedVerticalPaddingPx.coerceAtMost(
-                    ((this.constraints.maxHeight - minReadableHeightPx) / 2).coerceAtLeast(0)
+                    ((textAreaHeightPx - minReadableHeightPx) / 2).coerceAtLeast(0)
                 )
                 with(density) {
                     horizontalPaddingPx.toDp() to verticalPaddingPx.toDp()
@@ -428,14 +431,14 @@ fun PaginatedReaderScreen(
         val verticalPadding = effectiveReaderPadding.second
 
         val textConstraints =
-            remember(this.constraints, density, horizontalPadding, verticalPadding, pageSlotMaxWidthPx) {
+            remember(this.constraints, density, horizontalPadding, verticalPadding, pageSlotMaxWidthPx, textAreaHeightPx) {
                 val horizontalPaddingPx = with(density) { horizontalPadding.roundToPx() }
                 val verticalPaddingPx = with(density) { verticalPadding.roundToPx() }
                 val finalConstraints = this.constraints.copy(
                     minWidth = 0,
                     maxWidth = (pageSlotMaxWidthPx - (2 * horizontalPaddingPx)).coerceAtLeast(1),
                     minHeight = 0,
-                    maxHeight = (this.constraints.maxHeight - (2 * verticalPaddingPx)).coerceAtLeast(1)
+                    maxHeight = (textAreaHeightPx - (2 * verticalPaddingPx)).coerceAtLeast(1)
                 )
                 finalConstraints
             }
@@ -766,6 +769,7 @@ fun PaginatedReaderScreen(
             hideImages = debouncedHideImages,
             horizontalPadding = horizontalPadding,
             verticalPadding = verticalPadding,
+            footerClearance = footerClearance,
             onGetPage = { pageIndex ->
                 val startTime = System.currentTimeMillis()
                 val result = paginator.getPageContent(pageIndex)

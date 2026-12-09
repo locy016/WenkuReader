@@ -349,7 +349,7 @@ internal fun EpubReaderRenderSurfaces(
     epubFontFaceCss: String,
     focusManager: FocusManager,
     format: EpubReaderFormatState,
-    pageInfoBarHeight: Dp,
+    pageInfoClearance: Dp,
     prefs: EpubReaderReadingPrefsState,
     readerCacheBookId: String,
     scope: CoroutineScope,
@@ -529,20 +529,18 @@ internal fun EpubReaderRenderSurfaces(
         length = ttsState.currentText?.length ?: 0
     ).takeIf { ttsState.currentText != null && ttsState.sourceCfi != null && ttsState.startOffsetInSource != -1 }
 
+    val contentTopPadding = if (prefs.pageInfoPosition == PageInfoPosition.TOP) pageInfoClearance else 0.dp
+    val contentBottomClearance = if (prefs.pageInfoPosition == PageInfoPosition.BOTTOM) pageInfoClearance else 0.dp
+
                 when (currentRenderMode) {
                     RenderMode.VERTICAL_SCROLL -> {
-                        val pageInfoReserve = if (shouldReserveEpubPageInfoBarSpace(prefs.pageInfoMode, showBars, isNativeVerticalMode)) pageInfoBarHeight else 0.dp
-                        val contentTopPadding = if (prefs.pageInfoPosition == PageInfoPosition.TOP) pageInfoReserve else 0.dp
-                        val contentBottomPadding = if (prefs.pageInfoPosition == PageInfoPosition.BOTTOM) pageInfoReserve else 0.dp
-
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .wrapContentWidth(Alignment.CenterHorizontally)
                                 .widthIn(max = 680.dp)
                                 .fillMaxWidth()
-                                .padding(top = contentTopPadding)
-                                .padding(bottom = contentBottomPadding)
+                                .padding(top = contentTopPadding, bottom = contentBottomClearance)
                                 .testTag("ReaderContainer")
                         ) {
                             if (chapters.isEmpty()) {
@@ -1837,12 +1835,6 @@ internal fun EpubReaderRenderSurfaces(
                     }
 
                     RenderMode.PAGINATED -> {
-                        val pageInfoReserve = if (
-                            shouldReserveEpubPageInfoBarSpace(prefs.pageInfoMode, showBars, isNativeVerticalMode)
-                        ) pageInfoBarHeight else 0.dp
-                        val contentTopPadding = if (prefs.pageInfoPosition == PageInfoPosition.TOP) pageInfoReserve else 0.dp
-                        val contentBottomPadding = if (prefs.pageInfoPosition == PageInfoPosition.BOTTOM) pageInfoReserve else 0.dp
-
                         BoxWithConstraints(
                             modifier = Modifier
                                 .fillMaxSize()
@@ -1850,7 +1842,6 @@ internal fun EpubReaderRenderSurfaces(
                                 .widthIn(max = if (prefs.pageSpreadMode == ReaderPageSpreadMode.TWO_PAGE) 1200.dp else 680.dp)
                                 .fillMaxWidth()
                                 .padding(top = contentTopPadding)
-                                .padding(bottom = contentBottomPadding)
                                 .testTag("ReaderContainer")
                         ) {
                             PaginatedReaderScreen(
@@ -1860,6 +1851,7 @@ internal fun EpubReaderRenderSurfaces(
                                 effectiveBg = effectiveBg,
                                 effectiveText = effectiveText,
                                 pagerState = paginatedPagerState,
+                                footerClearance = contentBottomClearance,
                                 isRightToLeftPagination = prefs.rightToLeftPagination,
                                 isTwoPageSpread = prefs.pageSpreadMode == ReaderPageSpreadMode.TWO_PAGE,
                                 pageSpreadGutterDp = format.currentSpreadGapDp,

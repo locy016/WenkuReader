@@ -17,7 +17,7 @@
 
 ## 源码与开发
 
-- 「设置 → 关于 → 本版本源码」打开对应 Git 标签。0.1.15 的源码见 [v0.1.15](https://github.com/locy016/WenkuReader/tree/v0.1.15)。
+- 「设置 → 关于 → 本版本源码」打开对应 Git 标签。0.1.16 的源码见 [v0.1.16](https://github.com/locy016/WenkuReader/tree/v0.1.16)。
 - 需要 JDK 21 和对应的 Android SDK 及 NDK。正式构建任务为 `:app:assembleOssRelease`，环境配置、模拟器验收及 USB 升级步骤见 [开发与发布手册](DEVELOPMENT.md)。
 - 功能建议和问题可通过 [GitHub Issues](https://github.com/locy016/WenkuReader/issues) 反馈。开发约定见 [项目约束](AGENTS.md)。
 
@@ -25,4 +25,4 @@
 
 文库阅读按 GNU Affero General Public License v3.0 only（AGPL-3.0-only）提供。使用、修改和再分发的条件，以及担保条款，见 [完整许可证](LICENSE)。APK 的「关于 → 许可证」也提供离线许可正文、第三方源码清单和依赖来源。
 
-**修改声明（2026-12-09，文库阅读 0.1.15）** 文库阅读包含 Episteme OSS（© 2026 Episteme）的代码，起点为上游 v1.0.59-oss 的 e3008fd4。文库阅读修改了应用标识和图标、书库交互、中文 TXT 章节识别、阅读界面及 Android 构建和发布流程。上游版权声明及第三方组件各自的许可继续适用。感谢上游作者和贡献者。[上游版本](https://github.com/Aryan-Raj3112/episteme/releases/tag/v1.0.59-oss) · [第三方源码清单](licenses/THIRD-PARTY-SOURCES.txt) · [libmobi 重链接说明](licenses/RELINKING.md)
+**修改声明（2026-12-09，文库阅读 0.1.16）** 文库阅读包含 Episteme OSS（© 2026 Episteme）的代码，起点为上游 v1.0.59-oss 的 e3008fd4。文库阅读修改了应用标识和图标、书库交互、中文 TXT 章节识别、阅读界面及 Android 构建和发布流程。上游版权声明及第三方组件各自的许可继续适用。感谢上游作者和贡献者。[上游版本](https://github.com/Aryan-Raj3112/episteme/releases/tag/v1.0.59-oss) · [第三方源码清单](licenses/THIRD-PARTY-SOURCES.txt) · [libmobi 重链接说明](licenses/RELINKING.md)

@@ -157,8 +157,8 @@ android {
         applicationId = "app.juanzhou.reader"
         minSdk = 26
         targetSdk = 36
-        versionCode = 36
-        versionName = "0.1.15"
+        versionCode = 37
+        versionName = "0.1.16"
         buildConfigField("String", "WENKU_SOURCE_TAG", "\"v${versionName}\"")
 
         if (prebuiltNativeDir != null) {
@@ -220,7 +220,7 @@ android {
 
     buildTypes {
         debug {
-            versionNameSuffix = "-dev.36"
+            versionNameSuffix = "-dev.37"
         }
 
         release {

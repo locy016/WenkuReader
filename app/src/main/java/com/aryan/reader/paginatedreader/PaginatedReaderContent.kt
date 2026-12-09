@@ -170,6 +170,7 @@ internal fun PaginatedReaderContent(
     hideImages: Boolean = false,
     horizontalPadding: Dp,
     verticalPadding: Dp,
+    footerClearance: Dp,
     onGetPage: (Int) -> Page?,
     onGetChapterIndex: (Int) -> Int?,
     onGetChapterPath: (Int) -> String?,
@@ -622,6 +623,7 @@ internal fun PaginatedReaderContent(
                 .background(effectiveBg)
                 .then(pageTextureModifier)
                 .then(spreadPageModifier)
+                .padding(bottom = footerClearance)
                 .onGloballyPositioned { coordinates ->
                     pageLayoutCoordinates = coordinates
                     if (cutoffDiagnosticsEnabled) {
@@ -3028,11 +3030,6 @@ internal fun Modifier.realisticBookPage(
                     rightToLeftPagination = pagerRightToLeft
                 )
             }
-
-            // At rest the adjacent page can still be translated behind the current sheet.
-            // Its elevation would cast a visible shadow past the bottom of that sheet.
-            val fold = abs(pageOffset)
-            shadowElevation = if (fold > 0f && fold < 1f) 10f else 0f
         }
         .drawWithContent {
             val drawStart = System.nanoTime()
