@@ -580,7 +580,7 @@
     <string name="visual_options_remove_page_gap">移除页面间距</string>
     <string name="visual_options_remove_page_gap_desc">适用于垂直阅读模式。</string>
     <string name="visual_options_hide_page_number_overlay">隐藏页码覆盖层</string>
-    <string name="visual_options_hide_page_number_overlay_desc">移除每页上的小页数标签。</string>
+    <string name="visual_options_hide_page_number_overlay_desc">隐藏阅读时显示的页码信息。</string>
     <string name="visual_options_system_ui">系统界面（状态栏和导航栏）</string>
     <string name="visual_options_system_ui_desc">控制设备系统栏的可见性。</string>
     <string name="visual_options_screen_orientation">屏幕方向</string>

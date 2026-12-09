@@ -81,6 +81,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBars
@@ -179,6 +180,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -225,6 +227,7 @@ import com.aryan.reader.AiHubBottomSheet
 import com.aryan.reader.BuildConfig
 import com.aryan.reader.COMIC_ARCHIVE_FILE_TYPES
 import com.aryan.reader.FileType
+import com.aryan.reader.FloatingToolbarShape
 import com.aryan.reader.HighlightColorPickerDialog
 import com.aryan.reader.MainViewModel
 import com.aryan.reader.ReaderScreenState
@@ -248,6 +251,9 @@ import com.aryan.reader.shared.ui.launchScrollPhysics
 import com.aryan.reader.SummaryCacheManager
 import com.aryan.reader.TtsSettingsSheet
 import com.aryan.reader.TtsWordReplacementsSheet
+import com.aryan.reader.readerFloatingPageInfoModifier
+import com.aryan.reader.readerPageInfoBottomInset
+import com.aryan.reader.shared.pdfReadingProgressPercentage
 import com.aryan.reader.data.CustomFontEntity
 import com.aryan.reader.data.RecentFileItem
 import com.aryan.reader.areReaderAiFeaturesEnabled
@@ -403,6 +409,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
+import java.text.NumberFormat
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -8410,7 +8417,7 @@ private fun androidx.compose.foundation.layout.BoxWithConstraintsScope.PdfViewer
                                 onInteractionListener = onAutoScrollInteraction,
                                 lockedState = lockedState,
                                 showPageGap = showVerticalPageGap,
-                                showPageNumberOverlay = showPageNumberOverlay,
+                                showPageNumberOverlay = showPageNumberOverlay && surfaceState.effectiveFileType != FileType.PDF,
                                 // Only while the lock is on: that is when the host needs the vertical
                                 // camera, to persist where a reopen resumes. Unlocked reading has no
                                 // consumer for the mirror, and paying two screen-scope writes a frame
@@ -8454,10 +8461,66 @@ private fun androidx.compose.foundation.layout.BoxWithConstraintsScope.PdfViewer
 private fun androidx.compose.foundation.layout.BoxWithConstraintsScope.PdfViewerChromeSurface(
     surfaceState: PdfViewerSurfaceState,
 ) {
+    PdfFloatingPageInfo(surfaceState, Modifier.align(Alignment.BottomCenter))
     PdfViewerChromeMusicianAndIndicators(surfaceState)
     PdfViewerChromeNavigation(surfaceState)
     PdfViewerChromeBottomAndEditing(surfaceState)
     PdfViewerChromeTts(surfaceState)
+}
+
+@Composable
+private fun PdfFloatingPageInfo(surfaceState: PdfViewerSurfaceState, modifier: Modifier) {
+    val pageCount = surfaceState.totalDisplayPages
+    val isDocumentReady by surfaceState.isDocumentReady
+    val initialScrollDone by surfaceState.initialScrollDone
+    val showPageNumberOverlay by surfaceState.showPageNumberOverlay
+    val showBars by surfaceState.showBars
+    val isEditMode by surfaceState.isEditMode
+    if (surfaceState.effectiveFileType != FileType.PDF || pageCount <= 0 ||
+        !isDocumentReady || !initialScrollDone || !showPageNumberOverlay || showBars ||
+        isEditMode || surfaceState.searchState.isSearchActive
+    ) return
+
+    val pageIndex = surfaceState.currentPage.coerceIn(0, pageCount - 1)
+    val displayMode by surfaceState.displayMode
+    val spreadSettings = surfaceState.pdfSpreadSettings
+    val progress = if (displayMode == DisplayMode.PAGINATION) {
+        PdfSpreadLayout.progressPercent(pageIndex, pageCount, spreadSettings)
+    } else {
+        pdfReadingProgressPercentage(pageIndex, pageCount)
+    }
+    val locale = LocalConfiguration.current.locales[0]
+    val percentFormat = remember(locale) {
+        NumberFormat.getPercentInstance(locale).apply { maximumFractionDigits = 1 }
+    }
+    val colors = MaterialTheme.colorScheme
+    val labelStyle = MaterialTheme.typography.labelMedium
+    val shadowElevation = 2.dp
+    Row(
+        modifier = modifier.then(
+            readerFloatingPageInfoModifier(
+                maxWidth = 240.dp,
+                bottomInset = readerPageInfoBottomInset(clearance = 8.dp + shadowElevation),
+                backgroundColor = colors.surfaceContainerHigh,
+                shadowElevation = shadowElevation,
+            )
+        ).border(0.5.dp, colors.outlineVariant.copy(alpha = 0.6f), FloatingToolbarShape)
+            .heightIn(min = 36.dp)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = pdfPageRangeLabel(pageIndex, pageCount, displayMode, spreadSettings),
+            color = colors.onSurface,
+            style = labelStyle,
+        )
+        Text(
+            text = percentFormat.format(progress / 100.0),
+            color = colors.onSurfaceVariant,
+            style = labelStyle,
+        )
+    }
 }
 
 @Composable
@@ -12542,7 +12605,7 @@ private fun PdfViewerPaginationPage(
         isBookmarked = isPageBookmarked,
         onBookmarkClick = { onToggleBookmark(pageIndex) },
         isZoomEnabled = !useSharedSpreadZoom,
-        showPageNumberOverlay = showPageNumberOverlay,
+        showPageNumberOverlay = showPageNumberOverlay && surfaceState.effectiveFileType != FileType.PDF,
         visualScaleProvider = if (useSharedSpreadZoom) {
             { currentActiveScale }
         } else {

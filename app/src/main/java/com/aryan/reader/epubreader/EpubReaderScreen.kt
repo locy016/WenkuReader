@@ -66,7 +66,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.navigationBarsIgnoringVisibility
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
@@ -114,7 +113,6 @@ import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.BlendMode
@@ -147,8 +145,8 @@ import com.aryan.reader.BuildConfig
 import com.aryan.reader.copyPlainTextToClipboard
 import com.aryan.reader.BookWordReplacementsSheet
 import com.aryan.reader.BuiltInThemes
-import com.aryan.reader.FloatingToolbarShape
-import com.aryan.reader.floatingToolbarModifier
+import com.aryan.reader.readerFloatingPageInfoModifier
+import com.aryan.reader.readerPageInfoBottomInset
 import com.aryan.reader.MainViewModel
 import com.aryan.reader.R
 import com.aryan.reader.ReaderBrightnessEffect
@@ -2950,8 +2948,7 @@ fun EpubReaderHost(
     val pageInfoBarContentHeight = sharedMobileEpubPageInfoBarContentHeight()
     val pageInfoCornerClearance = sharedMobileEpubPageInfoCornerClearance()
     val bottomPageInfo = prefs.pageInfoPosition == PageInfoPosition.BOTTOM
-    val pageInfoBottomInset = WindowInsets.navigationBarsIgnoringVisibility.asPaddingValues()
-        .calculateBottomPadding().coerceAtLeast(12.dp)
+    val pageInfoBottomInset = readerPageInfoBottomInset()
     val pageInfoBarHeight = pageInfoBarContentHeight +
         if (bottomPageInfo) pageInfoBottomInset else pageInfoCornerBottomPadding
 
@@ -5336,10 +5333,12 @@ fun EpubReaderHost(
                     !(prefs.pageInfoPosition == PageInfoPosition.BOTTOM && showBars)
                 val readerClockTime = rememberSharedReaderClockTime()
                 val pageInfoFrame = if (bottomPageInfo) {
-                    floatingToolbarModifier(maxWidth = 560.dp, bottomInset = pageInfoBottomInset)
+                    readerFloatingPageInfoModifier(
+                        maxWidth = 560.dp,
+                        bottomInset = pageInfoBottomInset,
+                        backgroundColor = infoBarBgColor,
+                    )
                         .height(pageInfoBarContentHeight)
-                        .shadow(4.dp, FloatingToolbarShape, clip = false)
-                        .background(infoBarBgColor.copy(alpha = 0.94f), FloatingToolbarShape)
                         .padding(horizontal = SharedReaderPageInfoBarSidePadding)
                 } else {
                     Modifier.fillMaxWidth().height(pageInfoBarHeight)

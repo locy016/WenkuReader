@@ -1,16 +1,22 @@
 package com.aryan.reader
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsIgnoringVisibility
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentWidth
@@ -26,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
@@ -118,6 +125,24 @@ internal fun floatingToolbarModifier(
         .widthIn(max = maxWidth)
         .fillMaxWidth()
 }
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun readerPageInfoBottomInset(clearance: Dp = 0.dp): Dp {
+    val safeBottom = WindowInsets.navigationBarsIgnoringVisibility.union(WindowInsets.displayCutout)
+        .asPaddingValues().calculateBottomPadding()
+    return (safeBottom + clearance).coerceAtLeast(12.dp)
+}
+
+@Composable
+internal fun readerFloatingPageInfoModifier(
+    maxWidth: Dp,
+    bottomInset: Dp,
+    backgroundColor: Color,
+    shadowElevation: Dp = 4.dp,
+): Modifier = floatingToolbarModifier(maxWidth, bottomInset)
+    .shadow(shadowElevation, FloatingToolbarShape, clip = false)
+    .background(backgroundColor.copy(alpha = 0.94f), FloatingToolbarShape)
 
 @Composable
 private fun LibraryHomeAction(
