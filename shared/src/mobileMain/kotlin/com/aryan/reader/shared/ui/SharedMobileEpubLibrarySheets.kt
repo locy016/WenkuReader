@@ -132,9 +132,13 @@ fun SharedMobileEpubSlider(
 ) {
     val sliderStepCount = ReaderSpreadMath.sliderStepCount(pageCount, isTwoPageSpread)
     val lastSliderPosition = (sliderStepCount - 1).coerceAtLeast(0)
+    val currentStep = ReaderSpreadMath.sliderPositionForPage(pageIndex, pageCount, isTwoPageSpread)
+    fun selectStep(step: Int) {
+        onPageSelected(ReaderSpreadMath.pageNumberForSliderPosition(step, pageCount, isTwoPageSpread) - 1)
+    }
     var sliderValue by remember(pageIndex, pageCount, isTwoPageSpread) {
         mutableStateOf(
-            (ReaderSpreadMath.sliderPositionForPage(pageIndex, pageCount, isTwoPageSpread) - 1)
+            (currentStep - 1)
                 .coerceIn(0, lastSliderPosition)
                 .toFloat()
         )
@@ -162,14 +166,14 @@ fun SharedMobileEpubSlider(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             IconButton(
-                onClick = { onPageSelected((pageIndex - 1).coerceAtLeast(0)) },
-                enabled = pageIndex > 0,
+                onClick = { selectStep(currentStep - 1) },
+                enabled = currentStep > 1,
                 modifier = Modifier.size(40.dp)
             ) {
                 Icon(
                     Icons.AutoMirrored.Filled.NavigateBefore,
                     contentDescription = readerString("desktop_previous_page", "Previous page"),
-                    tint = contentColor.copy(alpha = if (pageIndex > 0) 0.9f else 0.32f)
+                    tint = contentColor.copy(alpha = if (currentStep > 1) 0.9f else 0.32f)
                 )
             }
             ReaderMinimalSlider(
@@ -186,13 +190,7 @@ fun SharedMobileEpubSlider(
                 },
                 onValueChangeFinished = {
                     onScrubPositionChange(null)
-                    onPageSelected(
-                        ReaderSpreadMath.pageNumberForSliderPosition(
-                            sliderValue.roundToInt().coerceIn(0, lastSliderPosition) + 1,
-                            pageCount,
-                            isTwoPageSpread
-                        ) - 1
-                    )
+                    selectStep(sliderValue.roundToInt() + 1)
                 },
                 valueRange = 0f..lastSliderPosition.coerceAtLeast(1).toFloat(),
                 enabled = sliderStepCount > 1,
@@ -204,14 +202,14 @@ fun SharedMobileEpubSlider(
                     .height(32.dp)
             )
             IconButton(
-                onClick = { onPageSelected((pageIndex + 1).coerceAtMost((pageCount - 1).coerceAtLeast(0))) },
-                enabled = pageIndex < pageCount - 1,
+                onClick = { selectStep(currentStep + 1) },
+                enabled = currentStep < sliderStepCount,
                 modifier = Modifier.size(40.dp)
             ) {
                 Icon(
                     Icons.AutoMirrored.Filled.NavigateNext,
                     contentDescription = readerString("desktop_next_page", "Next page"),
-                    tint = contentColor.copy(alpha = if (pageIndex < pageCount - 1) 0.9f else 0.32f)
+                    tint = contentColor.copy(alpha = if (currentStep < sliderStepCount) 0.9f else 0.32f)
                 )
             }
         }

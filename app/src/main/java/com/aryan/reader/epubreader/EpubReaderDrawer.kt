@@ -238,16 +238,19 @@ private fun ChaptersList(
         chapters.getOrNull(idx)?.absPath
     }
 
-    // A fragment supplied by the renderer wins; otherwise fall back to the first entry that
-    // points at the current chapter.
-    val activeIndex = remember(effectiveToc, currentChapterPath, activeFragmentId) {
+    val activeIndex = remember(effectiveToc, chapters, currentChapterPath, activeFragmentId) {
         val exact = effectiveToc.indexOfFirst {
             it.absolutePath == currentChapterPath && it.fragmentId == activeFragmentId
         }
-        if (exact >= 0) {
-            exact
-        } else {
-            effectiveToc.indexOfFirst { it.absolutePath == currentChapterPath }.takeIf { it >= 0 }
+        when {
+            exact >= 0 -> exact
+            // A TXT storage part can start midway through the previous logical chapter.
+            activeFragmentId == null && effectiveToc.any { it.fragmentId?.startsWith("txt-chapter-") == true } -> {
+                val part = chapters.indexOfFirst { it.absPath == currentChapterPath }
+                val earlierPaths = chapters.take(part.coerceAtLeast(0)).mapTo(hashSetOf()) { it.absPath }
+                effectiveToc.indexOfLast { it.absolutePath in earlierPaths }.takeIf { it >= 0 }
+            }
+            else -> effectiveToc.indexOfFirst { it.absolutePath == currentChapterPath }.takeIf { it >= 0 }
         }
     }
 

@@ -306,7 +306,6 @@ internal fun EpubReaderPageSliderLayer(
     recordJump: (SharedReaderLocator?, SharedReaderLocator?) -> Unit,
     jumpTargetForPage: (Int) -> SharedReaderLocator?,
     scrollNativeProgress: (Float) -> Unit,
-    scrollToPaginatedPage: (Int) -> Unit,
     paginatedJumpLocatorForPage: (Int) -> Locator?,
     jumpPaginatedToPage: suspend (Int, Locator?) -> Unit
 ) {
@@ -324,47 +323,9 @@ internal fun EpubReaderPageSliderLayer(
         onScrub = { newValue ->
             scrubStep = newValue.roundToInt()
             navigation.isFastScrubbing = true
-            val scrubOrigin = navigation.pendingSliderJumpOrigin ?: currentJumpLocator().also {
-                navigation.pendingSliderJumpOrigin = it
-            }
-            val scrubGeneration = navigation.sliderJumpGeneration + 1
-            navigation.sliderJumpGeneration = scrubGeneration
-            navigation.scrubDebounceJob?.cancel()
-            navigation.scrubDebounceJob = scope.launch {
-                try {
-                    delay(200)
-                    if (isActive) {
-                        val targetPage = newValue.roundToInt()
-                        jumpTargetForPage(targetPage)?.let {
-                            recordJump(it, scrubOrigin)
-                        }
-                        if (isNativeVerticalMode) {
-                            scrollNativeProgress(
-                                nativeVerticalProgressForCompatPage(
-                                    pageIndex = targetPage - 1,
-                                    totalPageCount = nativeVerticalTotalPages
-                                )
-                            )
-                        } else if (currentRenderMode == RenderMode.VERTICAL_SCROLL) {
-                            val scrollY = (targetPage - 1) * clientHeightPx
-                            webViewRefForTts?.evaluateJavascript("window.scrollTo(0, $scrollY);", null)
-                        } else {
-                            scrollToPaginatedPage(targetPage - 1)
-                        }
-                        navigation.isFastScrubbing = false
-                    }
-                } finally {
-                    if (navigation.sliderJumpGeneration == scrubGeneration) {
-                        navigation.pendingSliderJumpOrigin = null
-                    }
-                }
-            }
         },
         onJumpToPage = { page ->
             scope.launch {
-                navigation.scrubDebounceJob?.cancel()
-                navigation.sliderJumpGeneration += 1
-                navigation.pendingSliderJumpOrigin = null
                 val currentLocator = currentJumpLocator()
                 jumpTargetForPage(page)?.let {
                     recordJump(it, currentLocator)

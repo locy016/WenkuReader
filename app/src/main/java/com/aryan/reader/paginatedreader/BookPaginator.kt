@@ -195,6 +195,7 @@ class BookPaginator(
     private val bookReplacementPreferences: ReaderBookReplacementPreferences = ReaderBookReplacementPreferences(),
     private val bookReplacementFileId: String? = null,
     private val openingSpreadPageCount: Int = 0,
+    private val txtChapterAnchors: Set<String> = emptySet(),
 ) : IPaginator {
     override var totalPageCount by mutableIntStateOf(0)
         private set
@@ -381,7 +382,7 @@ class BookPaginator(
     }
 
     private fun generateConfigurationHash(): Int {
-        return sharedPaginationLayoutConfigHash(
+        val layoutHash = sharedPaginationLayoutConfigHash(
             listOf(
                 "width" to constraints.maxWidth,
                 "height" to constraints.maxHeight,
@@ -409,6 +410,7 @@ class BookPaginator(
                 },
             )
         )
+        return if (txtChapterAnchors.isEmpty()) layoutHash else 31 * layoutHash + txtChapterAnchors.hashCode()
     }
 
     private suspend fun applyCachedMeasuredPageCounts() {
@@ -1298,7 +1300,6 @@ class BookPaginator(
 
     override fun getActiveAnchorForPage(pageIndex: Int, tocAnchors: List<String>): String? {
         val chapterIndex = findChapterIndexForPage(pageIndex) ?: return null
-        val chapterPages = pageCache[chapterIndex] ?: return null
         val chapterStart = chapterStartPageIndices[chapterIndex] ?: 0
         val currentPageInChapter = pageIndex - chapterStart
 
@@ -1311,6 +1312,7 @@ class BookPaginator(
                 ?.first
         }
 
+        val chapterPages = pageCache[chapterIndex] ?: return null
         var lastFoundAnchor: String? = null
         val anchorSet = tocAnchors.toSet()
 
@@ -1520,7 +1522,9 @@ class BookPaginator(
                 }
             }
             return paginate(
-                blocks = blocks,
+                blocks = if (txtChapterAnchors.isEmpty()) blocks else blocks.flatMap {
+                    splitAtTxtChapterHeadings(it, txtChapterAnchors)
+                },
                 pageHeight = constraints.maxHeight,
                 measurementProvider = measurementProvider,
                 density = density,
@@ -1676,20 +1680,12 @@ class BookPaginator(
             return@withContext findStableChapterStartPage(chapterIndex)
         }
 
-        // 1. QUICK LOOKUP: Check the Anchor Index first
-        val indexEntry = bookCacheDao.getAnchorIndex(bookId, anchor)
-
-        val (targetChapter, targetBlock) = if (indexEntry != null) {
-            Timber.tag("TOC_NAV_DEBUG").i("Index HIT: Anchor '$anchor' is in Chapter ${indexEntry.chapterIndex}, Block ${indexEntry.blockIndex}")
-            indexEntry.chapterIndex to indexEntry.blockIndex
-        } else {
-            Timber.tag("TOC_NAV_DEBUG").w("Index MISS: Falling back to linear scan for '$anchor' in Chapter $chapterIndex")
-            chapterIndex to null
-        }
-
-        // 2. ENSURE PAGINATION: Get pages for the determined chapter
+        // Fragment IDs are local to the target document. EPUB files can reuse the same ID.
+        val targetChapter = chapterIndex
         val chapterPages = ensureChapterPaginated(targetChapter)
         val chapterStartPage = ensureStableStartPageForChapter(targetChapter)
+        val targetBlock = bookCacheDao.getAnchorIndex(bookId, anchor)
+            ?.takeIf { it.chapterIndex == targetChapter }?.blockIndex
 
         if (chapterPages == null || chapterStartPage == null) {
             Timber.e("Anchor navigation failed: Could not stabilize target chapter $targetChapter.")
@@ -1743,13 +1739,9 @@ class BookPaginator(
             return@withContext locator
         }
 
-        val indexEntry = bookCacheDao.getAnchorIndex(bookId, anchor)
-        val targetChapter = indexEntry?.chapterIndex ?: chapterIndex
-        val chapter = chapters.getOrNull(targetChapter) ?: return@withContext null
-        val blocks = getCachedBlocksForChapter(chapter, targetChapter)
-
-        findLocatorForAnchorInBlocks(targetChapter, anchor, blocks)
-            ?: indexEntry?.let { Locator(it.chapterIndex, it.blockIndex, 0) }
+        bookCacheDao.getAnchorIndex(bookId, anchor)
+            ?.takeIf { it.chapterIndex == chapterIndex }
+            ?.let { Locator(chapterIndex, it.blockIndex, 0) }
     }
 
     override fun findPageForAnchor(

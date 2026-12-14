@@ -8,6 +8,26 @@ import org.junit.Test
 
 class ReaderNavigationTargetsTest {
     @Test
+    fun `txt headings start pages without changing original locator offsets`() {
+        val content = buildAnnotatedString {
+            append("intro\nfirst\nbody\nsecond\nend")
+            addStringAnnotation("ID", "txt-chapter-2", 6, 11)
+            addStringAnnotation("ID", "other", 12, 16)
+            addStringAnnotation("ID", "txt-chapter-4", 17, 23)
+        }
+        val original = ParagraphBlock(content, blockIndex = 5, startCharOffsetInSource = 100)
+        val split = splitAtTxtChapterHeadings(original, setOf("txt-chapter-2", "txt-chapter-4"))
+        assertEquals(listOf(null, "page", "page"), split.map { it.style.breakBefore })
+        assertEquals(content.text, split.joinToString("") { (it as ParagraphBlock).content.text })
+        for (anchor in listOf("txt-chapter-2", "other", "txt-chapter-4")) {
+            assertEquals(
+                findLocatorForAnchorInBlocks(0, anchor, listOf(original)),
+                findLocatorForAnchorInBlocks(0, anchor, split)
+            )
+        }
+    }
+
+    @Test
     fun `search locator resolves exact occurrence offset in text block`() {
         val blocks = listOf(
             ParagraphBlock(

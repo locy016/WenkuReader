@@ -1342,7 +1342,7 @@ fun EpubReaderHost(
         Color(outR, outG, outB)
     }
 
-    val currentChapterInPaginatedMode by remember {
+    val currentChapterInPaginatedMode by remember(isTwoPageSpread) {
         derivedStateOf {
             if (currentRenderMode == RenderMode.PAGINATED) {
                 (paginator as? BookPaginator)?.findChapterIndexForPage(currentSpreadFirstBookPage())
@@ -3353,10 +3353,21 @@ fun EpubReaderHost(
     fun SharedReaderLocator.epubJumpLabel(): String {
         val targetPageIndex = pageIndex
         val targetCfi = cfi.orEmpty()
+        val chapter = chapterIndex
+        if (txtChapterTitles != null && chapter != null) {
+            val path = chapters.getOrNull(chapter)?.absPath
+            val fragment = when {
+                targetCfi.startsWith("android-fragment:") -> targetCfi.removePrefix("android-fragment:")
+                targetPageIndex != null -> paginator?.getActiveAnchorForPage(
+                    targetPageIndex, tocByPath[path].orEmpty().mapNotNull { it.fragmentId }
+                )
+                else -> null
+            }
+            return txtChapterTitles.titleAt(path, fragment)
+        }
         if (targetPageIndex != null && (targetCfi.isBlank() || targetCfi.startsWith("android-page:"))) {
             return context.getString(R.string.pdf_page_short, targetPageIndex + 1)
         }
-        val chapter = chapterIndex
         return if (chapter != null) {
             chapters.getOrNull(chapter)?.title?.takeIf { it.isNotBlank() } ?: context.getString(R.string.chapter_number_format, chapter + 1)
         } else {
@@ -6385,9 +6396,6 @@ fun EpubReaderHost(
                     recordJump = { target, origin -> recordEpubJump(target, origin) },
                     jumpTargetForPage = { page -> sliderJumpTargetForPage(page) },
                     scrollNativeProgress = { progress -> requestNativeVerticalProgressScroll(progress) },
-                    scrollToPaginatedPage = { page ->
-                        scope.launch { paginatedPagerState.scrollToPage(page) }
-                    },
                     paginatedJumpLocatorForPage = { spread ->
                         (paginator as? BookPaginator)?.getLocatorForPage(spreadToBookPage(spread))
                     },

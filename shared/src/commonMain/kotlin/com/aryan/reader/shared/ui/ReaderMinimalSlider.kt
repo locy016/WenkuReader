@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -49,6 +50,9 @@ fun ReaderMinimalSlider(
         return rangeStart + (rangeEnd - rangeStart) * fraction
     }
 
+    val startGesture by rememberUpdatedState(onValueChangeStarted)
+    val updateGesture by rememberUpdatedState(onValueChange)
+    val finishGesture by rememberUpdatedState(onValueChangeFinished)
     val inputModifier = if (enabled) {
         Modifier.pointerInput(rangeStart, rangeEnd) {
             awaitEachGesture {
@@ -58,11 +62,11 @@ fun ReaderMinimalSlider(
                 fun updateValue(offsetX: Float) {
                     val nextValue = valueForOffset(offsetX)
                     dragValue = nextValue
-                    onValueChange(nextValue)
+                    updateGesture(nextValue)
                 }
 
                 try {
-                    onValueChangeStarted?.invoke()
+                    startGesture?.invoke()
                     gestureStarted = true
                     updateValue(down.position.x)
                     down.consume()
@@ -76,7 +80,7 @@ fun ReaderMinimalSlider(
                     }
                 } finally {
                     if (gestureStarted) {
-                        onValueChangeFinished?.invoke()
+                        finishGesture?.invoke()
                     }
                     dragValue = null
                 }

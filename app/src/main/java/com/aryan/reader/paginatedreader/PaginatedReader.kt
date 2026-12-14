@@ -511,6 +511,11 @@ fun PaginatedReaderScreen(
             BookPaginator(
                 coroutineScope = coroutineScope,
                 chapters = book.chaptersForPagination,
+                txtChapterAnchors = if (book.fileName.endsWith(".txt", ignoreCase = true)) {
+                    book.tableOfContents.mapNotNull { it.fragmentId }.toSet()
+                } else {
+                    emptySet()
+                },
                 textMeasurer = textMeasurer,
                 constraints = textConstraints,
                 textStyle = layoutTextStyle,

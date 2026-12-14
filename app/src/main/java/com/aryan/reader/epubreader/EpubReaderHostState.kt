@@ -17,7 +17,6 @@ import com.aryan.reader.loadEpubRightToLeftPagination
 import com.aryan.reader.loadReaderScreenOrientationMode
 import com.aryan.reader.paginatedreader.Locator
 import com.aryan.reader.shared.AiDefinitionResult
-import com.aryan.reader.shared.ReaderLocator as SharedReaderLocator
 import com.aryan.reader.tts.TtsPlaybackManager
 import com.aryan.reader.tts.loadTtsMode
 import kotlinx.coroutines.Job
@@ -246,9 +245,6 @@ internal fun rememberEpubReaderReadingPrefsState(
 internal class EpubReaderNavigationState {
     var sliderCurrentPage by mutableFloatStateOf(0f)
     var isFastScrubbing by mutableStateOf(false)
-    var scrubDebounceJob by mutableStateOf<Job?>(null)
-    var pendingSliderJumpOrigin by mutableStateOf<SharedReaderLocator?>(null)
-    var sliderJumpGeneration by mutableIntStateOf(0)
     var volumeScrollFocusDebounceJob by mutableStateOf<Job?>(null)
     var sliderStartPage by mutableIntStateOf(0)
 
